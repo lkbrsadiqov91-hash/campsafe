@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CampSafe" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+  <title>CampSafe — Real Vaxt Monitorinq Sistemi</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --surface: #0b1222;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --normal: #16a34a;
+      --critical: #dc2626;
+      --ack: #d97706;
+      --offline: #475569;
+      --primary: #2563eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.45;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 42px; height: 42px; border-radius: 10px; }
+    h1 { font-size: 1.3rem; font-weight: 700; }
+    .meta { font-size: 0.85rem; color: var(--muted); }
+    .header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: var(--primary);
+      font-size: 0.88rem;
+      transition: opacity 0.15s ease;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-install { background: #059669; }
+    .btn-ack { background: #ea580c; }
+    .btn-secondary { background: #334155; }
+    .btn-danger { background: #b91c1c; }
+    .btn-warn { background: #b45309; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+    .banner {
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .banner.normal { background: #14532d; border: 1px solid #22c55e; }
+    .banner.critical { background: #7f1d1d; border: 1px solid #ef4444; }
+    .banner.ack { background: #78350f; border: 1px solid #f59e0b; }
+    .banner.offline { background: #1e293b; border: 1px solid #64748b; }
+
+    .feedback {
+      font-size: 0.88rem;
+      color: #38bdf8;
+      min-height: 1.25em;
+      margin-bottom: 10px;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.45rem; font-weight: 700; margin-top: 2px; }
+
+    .admin-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .admin-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+    .auth-note { font-size: 0.86rem; color: var(--muted); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .room-name { font-weight: 700; font-size: 1.05rem; }
+    .room-sub { font-size: 0.8rem; color: var(--muted); }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.NORMAL { background: var(--normal); }
+    .badge.KRİTİK { background: var(--critical); }
+    .badge.TƏSDİQLƏNİB { background: var(--ack); }
+    .badge.OFFLINE { background: var(--offline); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .metric {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .metric-label { font-size: 0.72rem; color: var(--muted); }
+    .metric-val { font-size: 1rem; font-weight: 700; margin-top: 2px; }
+    .limits { font-size: 0.76rem; color: var(--muted); }
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .card-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .logs-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .logs-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .logs-box h2 { font-size: 1rem; }
+    .log-item {
+      border-top: 1px solid var(--border);
+      padding: 8px 0;
+      font-size: 0.84rem;
+    }
+    .log-item:first-child { border-top: none; }
+    .log-time { color: var(--muted); font-size: 0.76rem; margin-top: 2px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      width: 100%;
+      max-width: 420px;
+    }
+    .modal h3 { font-size: 1.08rem; margin-bottom: 12px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    .field input {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .install-steps { font-size: 0.9rem; color: #e2e8f0; display: grid; gap: 10px; }
+    .install-steps div {
+      background: var(--bg);
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <img src="/icons/icon-192.png" alt="CampSafe Loqo" />
+        <div>
+          <h1>CampSafe — Real Vaxt Monitorinq Sistemi</h1>
+          <div class="meta" id="serverTime">Məlumatlar yüklənir...</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="installAppBtn" class="btn btn-install" onclick="handleInstallClick()">
+          Mobil Tətbiqi Quraşdır
+        </button>
+        <button id="authBtn" class="btn btn-secondary" onclick="openLoginModal()">
+          Admin Girişi
+        </button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner normal">
+      <span id="bannerText">Sistem vəziyyəti yoxlanılır...</span>
+      <button id="ackAllBtn" class="btn btn-ack" style="display:none;" onclick="acknowledgeAlarm(null)">
+        Bütün Həyəcanları Təsdiqlə
+      </button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Cəmi Otaqlar</div><div class="kpi-val" id="kpiTotal">0</div></div>
+      <div class="kpi"><div class="kpi-label">NORMAL</div><div class="kpi-val" id="kpiNormal">0</div></div>
+      <div class="kpi"><div class="kpi-label">KRİTİK</div><div class="kpi-val" id="kpiCritical">0</div></div>
+      <div class="kpi"><div class="kpi-label">TƏSDİQLƏNİB</div><div class="kpi-val" id="kpiAck">0</div></div>
+      <div class="kpi"><div class="kpi-label">OFFLINE</div><div class="kpi-val" id="kpiOffline">0</div></div>
+    </div>
+
+    <div class="admin-bar" id="adminBar">
+      <div class="auth-note" id="authStatusText">
+        Həyəcanı təsdiqləmək və otaqları idarə etmək üçün Admin Girişi edin.
+      </div>
+      <div class="admin-buttons" id="adminControls" style="display:none;">
+        <button class="btn btn-sm" onclick="openRoomModal(null)">Yeni Otaq Əlavə Et</button>
+        <button class="btn btn-sm btn-secondary" onclick="runSimulation('normal')">Sınaq: Normal</button>
+        <button class="btn btn-sm btn-warn" onclick="runSimulation('critical')">Sınaq: Kritik Həyəcan</button>
+        <button class="btn btn-sm btn-install" onclick="exportLogsCsv()">Jurnalı CSV İxrac Et</button>
+      </div>
+    </div>
+
+    <div class="grid" id="roomsGrid"></div>
+
+    <div class="logs-box">
+      <div class="logs-head">
+        <h2>Son Hadisə Jurnalı</h2>
+        <span class="meta">Hər 2 saniyədən bir avtomatik yenilənir</span>
+      </div>
+      <div id="logsList">Jurnal yüklənir...</div>
+    </div>
+  </div>
+
+  <!-- Admin Giriş Modalı -->
+  <div id="loginModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Admin Girişi</h3>
+      <form onsubmit="submitLogin(event)">
+        <div class="field">
+          <label for="loginUser">İstifadəçi adı</label>
+          <input id="loginUser" type="text" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="loginPass">Şifrə</label>
+          <input id="loginPass" type="password" autocomplete="current-password" required />
+        </div>
+        <div class="feedback" id="loginError"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('loginModal')">Ləğv et</button>
+          <button type="submit" class="btn">Daxil ol</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Otaq Əlavə Et / Redaktə Modalı -->
+  <div id="roomModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="roomModalTitle">Yeni Otaq Əlavə Et</h3>
+      <form onsubmit="submitRoomForm(event)">
+        <input type="hidden" id="editRoomId" />
+        <div class="field">
+          <label for="roomDeviceId">Cihaz ID</label>
+          <input id="roomDeviceId" type="text" placeholder="Məs: ESP-105" required />
+        </div>
+        <div class="field">
+          <label for="roomName">Otaq Adı</label>
+          <input id="roomName" type="text" placeholder="Məs: Otaq 105" required />
+        </div>
+        <div class="field">
+          <label for="roomFloor">Mərtəbə</label>
+          <input id="roomFloor" type="text" placeholder="Məs: 1-ci mərtəbə" required />
+        </div>
+        <div class="field">
+          <label for="roomTempLimit">Temperatur Həddi (°C)</label>
+          <input id="roomTempLimit" type="number" step="0.1" value="45" required />
+        </div>
+        <div class="field">
+          <label for="roomGasLimit">Qaz Həddi (PPM)</label>
+          <input id="roomGasLimit" type="number" value="300" required />
+        </div>
+        <div class="field">
+          <label for="roomSmokeLimit">Tüstü Həddi (PPM)</label>
+          <input id="roomSmokeLimit" type="number" value="300" required />
+        </div>
+        <div class="feedback" id="roomError"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('roomModal')">Ləğv et</button>
+          <button type="submit" class="btn">Yadda saxla</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mobil Tətbiq Quraşdırma Təlimatı Modalı -->
+  <div id="installModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Mobil Tətbiqi Telefona Quraşdırın (PWA)</h3>
+      <div class="install-steps">
+        <div>
+          <strong>Android (Chrome / Edge):</strong><br />
+          Brauzerin sağ yuxarı küncündəki <strong>⋮</strong> menyusuna toxunun və
+          <strong>"Tətbiqi quraşdır"</strong> və ya <strong>"Əsas ekrana əlavə et"</strong> seçimini edin.
+        </div>
+        <div>
+          <strong>iPhone / iPad (Safari):</strong><br />
+          Ekranın aşağısındakı <strong>Paylaş (Share)</strong> düyməsinə toxunun, sonra
+          <strong>"Əsas Ekrana Əlavə Et" (Add to Home Screen)</strong> seçin.
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal('installModal')">Başa düşdüm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentState = null;
+    let deferredInstallPrompt = null;
+    let staticMode = false;
+
+    const STATIC_STATE_KEY = "campsafe_static_state_v1";
+    const STATIC_AUTH_KEY = "campsafe_static_auth_v1";
+
+    function nowText() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function getStaticState() {
+      try {
+        const raw = localStorage.getItem(STATIC_STATE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      const ts = nowText();
+      const initial = {
+        nextRoomId: 4,
+        nextLogId: 2,
+        rooms: [
+          { id: 1, device_id: "ESP-101", name: "Otaq 101", floor: "1-ci mərtəbə", temp: 23.5, gas: 82, smoke: 55, temp_limit: 45, gas_limit: 300, smoke_limit: 300, status: "NORMAL", acknowledged: 0, updated_at: ts },
+          { id: 2, device_id: "ESP-204", name: "Otaq 204", floor: "2-ci mərtəbə", temp: 24.1, gas: 95, smoke: 62, temp_limit: 45, gas_limit: 300, smoke_limit: 300, status: "NORMAL", acknowledged: 0, updated_at: ts },
+          { id: 3, device_id: "ESP-302", name: "Laboratoriya 302", floor: "3-cü mərtəbə", temp: 22.8, gas: 110, smoke: 70, temp_limit: 45, gas_limit: 300, smoke_limit: 300, status: "NORMAL", acknowledged: 0, updated_at: ts }
+        ],
+        logs: [
+          { id: 1, timestamp: ts, room_id: null, device_id: "SİSTEM", room_name: "Ümumi Sistem", floor: "-", event_type: "SİSTEM", temp: null, gas: null, smoke: null, message: "Statik demo rejimi işə salındı (Netlify Drop)." }
+        ]
+      };
+      localStorage.setItem(STATIC_STATE_KEY, JSON.stringify(initial));
+      return initial;
+    }
+
+    function saveStaticState(state) {
+      if (state.logs.length > 200) state.logs = state.logs.slice(0, 200);
+      localStorage.setItem(STATIC_STATE_KEY, JSON.stringify(state));
+    }
+
+    function staticHandleApi(path, method, body) {
+      const state = getStaticState();
+      const authUser = localStorage.getItem(STATIC_AUTH_KEY) || null;
+      const ts = nowText();
+
+      if (method === "GET" && path === "/api/status") {
+        const rooms = state.rooms;
+        const normal = rooms.filter((r) => r.status === "NORMAL").length;
+        const criticalRooms = rooms.filter((r) => r.status === "KRİTİK");
+        const ackRooms = rooms.filter((r) => r.status === "TƏSDİQLƏNİB");
+        const offline = rooms.filter((r) => r.status === "OFFLINE").length;
+        let banner = { level: "normal", text: "SİSTEM NORMAL REJİMDƏDİR — Bütün aktiv otaqlar təhlükəsizdir" };
+        if (criticalRooms.length) {
+          banner = { level: "critical", text: `DİQQƏT! KRİTİK HƏYƏCAN: ${criticalRooms.map((r) => r.name).join(", ")}` };
+        } else if (ackRooms.length) {
+          banner = { level: "ack", text: `HƏYƏCAN TƏSDİQLƏNDİ — Nəzarət davam edir (${ackRooms.map((r) => r.name).join(", ")})` };
+        } else if (rooms.length && offline === rooms.length) {
+          banner = { level: "offline", text: "Bütün sensorlar OFFLINE vəziyyətindədir — Məlumat gözlənilir" };
+        }
+        return {
+          status: 200,
+          data: {
+            server_time: ts,
+            static_mode: true,
+            authenticated: Boolean(authUser),
+            admin_user: authUser,
+            banner,
+            summary: { total: rooms.length, normal, critical: criticalRooms.length, acknowledged: ackRooms.length, offline },
+            rooms,
+            logs: state.logs.slice(0, 50)
+          }
+        };
+      }
+
+      if (method === "POST" && path === "/api/auth/login") {
+        if (String(body.username || "").trim() === "admin" && String(body.password || "") === "CampSafe2026!") {
+          localStorage.setItem(STATIC_AUTH_KEY, "admin");
+          return { status: 200, data: { ok: true, user: "admin", message: "Admin girişi uğurla tamamlandı." } };
+        }
+        return { status: 401, data: { ok: false, message: "İstifadəçi adı və ya şifrə yanlışdır." } };
+      }
+
+      if (method === "POST" && path === "/api/auth/logout") {
+        localStorage.removeItem(STATIC_AUTH_KEY);
+        return { status: 200, data: { ok: true, message: "Hesabdan çıxış edildi." } };
+      }
+
+      if (!authUser) {
+        return { status: 401, data: { ok: false, message: "Bu əməliyyat üçün admin girişi tələb olunur." } };
+      }
+
+      if (method === "POST" && path === "/api/ack") {
+        const roomId = body.room_id ?? null;
+        let count = 0;
+        for (const r of state.rooms) {
+          if (r.status === "KRİTİK" && (roomId === null || r.id === roomId)) {
+            r.status = "TƏSDİQLƏNİB";
+            r.acknowledged = 1;
+            r.updated_at = ts;
+            state.logs.unshift({
+              id: state.nextLogId++, timestamp: ts, room_id: r.id, device_id: r.device_id,
+              room_name: r.name, floor: r.floor, event_type: "TƏSDİQLƏNİB",
+              temp: r.temp, gas: r.gas, smoke: r.smoke,
+              message: `Həyəcan operator tərəfindən təsdiqləndi (Veb Panel · ${authUser}).`
+            });
+            count++;
+          }
+        }
+        saveStaticState(state);
+        return { status: 200, data: { ok: true, acknowledged_count: count, message: count ? `${count} kritik həyəcan təsdiqləndi.` : "Təsdiqlənəcək aktiv kritik həyəcan tapılmadı." } };
+      }
+
+      if (method === "POST" && path === "/api/rooms") {
+        if (state.rooms.some((r) => r.device_id === body.device_id)) {
+          return { status: 409, data: { ok: false, message: "Bu Cihaz ID artıq başqa otağa təyin edilib." } };
+        }
+        const room = {
+          id: state.nextRoomId++, device_id: body.device_id, name: body.name, floor: body.floor,
+          temp: 0.0, gas: 0, smoke: 0, temp_limit: body.temp_limit, gas_limit: body.gas_limit, smoke_limit: body.smoke_limit,
+          status: "OFFLINE", acknowledged: 0, updated_at: ts
+        };
+        state.rooms.push(room);
+        state.logs.unshift({ id: state.nextLogId++, timestamp: ts, room_id: room.id, device_id: room.device_id, room_name: room.name, floor: room.floor, event_type: "SİSTEM", temp: null, gas: null, smoke: null, message: `Yeni otaq əlavə edildi (${authUser}).` });
+        saveStaticState(state);
+        return { status: 201, data: { ok: true, room, message: "Otaq uğurla əlavə edildi." } };
+      }
+
+      if (method === "PUT" && path === "/api/rooms") {
+        const room = state.rooms.find((r) => r.id === body.id);
+        if (!room) return { status: 404, data: { ok: false, message: "Otaq tapılmadı." } };
+        if (state.rooms.some((r) => r.device_id === body.device_id && r.id !== body.id)) {
+          return { status: 409, data: { ok: false, message: "Bu Cihaz ID artıq başqa otağa təyin edilib." } };
+        }
+        Object.assign(room, { device_id: body.device_id, name: body.name, floor: body.floor, temp_limit: body.temp_limit, gas_limit: body.gas_limit, smoke_limit: body.smoke_limit, updated_at: ts });
+        saveStaticState(state);
+        return { status: 200, data: { ok: true, room, message: "Otaq məlumatları yeniləndi." } };
+      }
+
+      if (method === "DELETE" && path === "/api/rooms") {
+        const idx = state.rooms.findIndex((r) => r.id === body.id);
+        if (idx === -1) return { status: 404, data: { ok: false, message: "Otaq tapılmadı." } };
+        const [removed] = state.rooms.splice(idx, 1);
+        state.logs.unshift({ id: state.nextLogId++, timestamp: ts, room_id: null, device_id: removed.device_id, room_name: removed.name, floor: removed.floor, event_type: "SİSTEM", temp: null, gas: null, smoke: null, message: `Otaq sistemdən silindi (${authUser}).` });
+        saveStaticState(state);
+        return { status: 200, data: { ok: true, message: "Otaq silindi." } };
+      }
+
+      if (method === "POST" && path === "/api/simulate") {
+        if (!state.rooms.length) return { status: 400, data: { ok: false, message: "Simulyasiya üçün otaq yoxdur." } };
+        const isCrit = body.mode === "critical";
+        state.rooms.forEach((r, idx) => {
+          const hitCrit = isCrit && idx === 0;
+          r.temp = hitCrit ? 54.2 : Number((22 + Math.random() * 4.2).toFixed(1));
+          r.gas = hitCrit ? 465 : Math.floor(60 + Math.random() * 75);
+          r.smoke = hitCrit ? 430 : Math.floor(40 + Math.random() * 60);
+          const over = r.temp >= r.temp_limit || r.gas >= r.gas_limit || r.smoke >= r.smoke_limit;
+          if (over) {
+            r.status = r.acknowledged ? "TƏSDİQLƏNİB" : "KRİTİK";
+            state.logs.unshift({ id: state.nextLogId++, timestamp: ts, room_id: r.id, device_id: r.device_id, room_name: r.name, floor: r.floor, event_type: "KRİTİK", temp: r.temp, gas: r.gas, smoke: r.smoke, message: `Kritik hədd aşımı! Temp: ${r.temp} °C, Qaz: ${r.gas} PPM` });
+          } else {
+            r.status = "NORMAL";
+            r.acknowledged = 0;
+          }
+          r.updated_at = ts;
+        });
+        saveStaticState(state);
+        return { status: 200, data: { ok: true, message: isCrit ? `${state.rooms[0].name} üçün sınaq kritik həyəcan göndərildi.` : "Bütün otaqlar üçün normal sınaq göstəriciləri göndərildi." } };
+      }
+
+      return { status: 404, data: { ok: false, message: "Axtarılan ünvan tapılmadı." } };
+    }
+
+    async function apiRequest(path, method = "GET", body = null) {
+      if (staticMode) {
+        return staticHandleApi(path, method, body || {});
+      }
+      const opts = { method, cache: "no-store", headers: {} };
+      if (body !== null) {
+        opts.headers["Content-Type"] = "application/json";
+        opts.body = JSON.stringify(body);
+      }
+      const res = await fetch(path, opts);
+      if (res.status === 404) {
+        staticMode = true;
+        return staticHandleApi(path, method, body || {});
+      }
+      const data = await res.json();
+      return { status: res.status, data };
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      updateInstallButton();
+      setFeedback("CampSafe mobil tətbiqi cihazınıza uğurla quraşdırıldı.");
+    });
+
+    function isStandaloneMode() {
+      return (
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true
+      );
+    }
+
+    function updateInstallButton() {
+      const btn = document.getElementById("installAppBtn");
+      if (isStandaloneMode()) {
+        btn.textContent = "Mobil Tətbiq Aktivdir";
+        btn.disabled = true;
+      } else {
+        btn.textContent = "Mobil Tətbiqi Quraşdır";
+        btn.disabled = false;
+      }
+    }
+
+    async function handleInstallClick() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          setFeedback("Mobil tətbiq quraşdırılır...");
+        }
+        deferredInstallPrompt = null;
+        return;
+      }
+      document.getElementById("installModal").classList.add("open");
+    }
+
+    function escapeHtml(text) {
+      return String(text ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function setFeedback(msg) {
+      document.getElementById("feedback").textContent = msg || "";
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function openLoginModal() {
+      if (currentState && currentState.authenticated) {
+        logoutAdmin();
+        return;
+      }
+      document.getElementById("loginError").textContent = "";
+      document.getElementById("loginModal").classList.add("open");
+    }
+
+    async function submitLogin(event) {
+      event.preventDefault();
+      const username = document.getElementById("loginUser").value.trim();
+      const password = document.getElementById("loginPass").value;
+      const errBox = document.getElementById("loginError");
+      errBox.textContent = "";
+
+      try {
+        const { status, data } = await apiRequest("/api/auth/login", "POST", { username, password });
+        if (status >= 400 || !data.ok) {
+          errBox.textContent = data.message || "Giriş zamanı xəta baş verdi.";
+          return;
+        }
+        closeModal("loginModal");
+        document.getElementById("loginPass").value = "";
+        setFeedback(data.message);
+        await refreshStatus();
+      } catch {
+        errBox.textContent = "Serverlə əlaqə yaradıla bilmədi.";
+      }
+    }
+
+    async function logoutAdmin() {
+      try {
+        const { data } = await apiRequest("/api/auth/logout", "POST", {});
+        setFeedback(data.message || "Hesabdan çıxış edildi.");
+        await refreshStatus();
+      } catch {
+        setFeedback("Çıxış zamanı xəta baş verdi.");
+      }
+    }
+
+    function openRoomModal(roomId) {
+      document.getElementById("roomError").textContent = "";
+      if (roomId === null) {
+        document.getElementById("roomModalTitle").textContent = "Yeni Otaq Əlavə Et";
+        document.getElementById("editRoomId").value = "";
+        document.getElementById("roomDeviceId").value = "";
+        document.getElementById("roomName").value = "";
+        document.getElementById("roomFloor").value = "";
+        document.getElementById("roomTempLimit").value = "45";
+        document.getElementById("roomGasLimit").value = "300";
+        document.getElementById("roomSmokeLimit").value = "300";
+      } else {
+        const room = (currentState?.rooms || []).find((r) => r.id === roomId);
+        if (!room) return;
+        document.getElementById("roomModalTitle").textContent = "Otağı Redaktə Et";
+        document.getElementById("editRoomId").value = String(room.id);
+        document.getElementById("roomDeviceId").value = room.device_id;
+        document.getElementById("roomName").value = room.name;
+        document.getElementById("roomFloor").value = room.floor;
+        document.getElementById("roomTempLimit").value = String(room.temp_limit);
+        document.getElementById("roomGasLimit").value = String(room.gas_limit);
+        document.getElementById("roomSmokeLimit").value = String(room.smoke_limit);
+      }
+      document.getElementById("roomModal").classList.add("open");
+    }
+
+    async function submitRoomForm(event) {
+      event.preventDefault();
+      const roomIdRaw = document.getElementById("editRoomId").value;
+      const errBox = document.getElementById("roomError");
+      errBox.textContent = "";
+
+      const payload = {
+        device_id: document.getElementById("roomDeviceId").value.trim(),
+        name: document.getElementById("roomName").value.trim(),
+        floor: document.getElementById("roomFloor").value.trim(),
+        temp_limit: Number(document.getElementById("roomTempLimit").value),
+        gas_limit: Number(document.getElementById("roomGasLimit").value),
+        smoke_limit: Number(document.getElementById("roomSmokeLimit").value)
+      };
+
+      const isEdit = Boolean(roomIdRaw);
+      if (isEdit) payload.id = Number(roomIdRaw);
+
+      try {
+        const { status, data } = await apiRequest("/api/rooms", isEdit ? "PUT" : "POST", payload);
+        if (status >= 400 || !data.ok) {
+          errBox.textContent = data.message || "Əməliyyat uğursuz oldu.";
+          return;
+        }
+        closeModal("roomModal");
+        setFeedback(data.message);
+        await refreshStatus();
+      } catch {
+        errBox.textContent = "Serverlə əlaqə yaradıla bilmədi.";
+      }
+    }
+
+    async function deleteRoom(roomId, roomName) {
+      if (!confirm(`'${roomName}' otağını silmək istədiyinizə əminsiniz?`)) {
+        return;
+      }
+      try {
+        const { data } = await apiRequest("/api/rooms", "DELETE", { id: roomId });
+        setFeedback(data.message || "Otaq silindi.");
+        await refreshStatus();
+      } catch {
+        setFeedback("Xəta: Otaq silinə bilmədi.");
+      }
+    }
+
+    async function acknowledgeAlarm(roomId) {
+      try {
+        const { status, data } = await apiRequest("/api/ack", "POST", roomId === null ? {} : { room_id: roomId });
+        if (status === 401) {
+          setFeedback(data.message || "Bu əməliyyat üçün admin girişi tələb olunur.");
+          openLoginModal();
+          return;
+        }
+        setFeedback(data.message || "Sorğu icra olundu.");
+        await refreshStatus();
+      } catch {
+        setFeedback("Xəta: Serverlə əlaqə yaradıla bilmədi.");
+      }
+    }
+
+    async function runSimulation(mode) {
+      try {
+        const { data } = await apiRequest("/api/simulate", "POST", { mode });
+        setFeedback(data.message || "Sınaq məlumatları göndərildi.");
+        await refreshStatus();
+      } catch {
+        setFeedback("Simulyasiya zamanı xəta baş verdi.");
+      }
+    }
+
+    function exportLogsCsv() {
+      const logs = currentState?.logs || [];
+      const headers = [
+        "ID",
+        "Tarix və Saat",
+        "Cihaz ID",
+        "Otaq Adı",
+        "Mərtəbə",
+        "Hadisə Növü",
+        "Temperatur (°C)",
+        "Qaz (PPM)",
+        "Tüstü (PPM)",
+        "Mesaj"
+      ];
+      const escapeCsv = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [headers.map(escapeCsv).join(",")];
+      for (const row of logs) {
+        lines.push(
+          [
+            row.id,
+            row.timestamp,
+            row.device_id,
+            row.room_name,
+            row.floor,
+            row.event_type,
+            row.temp ?? "",
+            row.gas ?? "",
+            row.smoke ?? "",
+            row.message
+          ].map(escapeCsv).join(",")
+        );
+      }
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], {
+        type: "text/csv;charset=utf-8;"
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `campsafe_jurnal_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setFeedback("Hadisə jurnalı CSV faylı olaraq endirildi.");
+    }
+
+    async function refreshStatus() {
+      try {
+        const { data } = await apiRequest("/api/status", "GET", null);
+        currentState = data;
+
+        const modeLabel = data.static_mode ? " · Statik Demo Rejimi (Netlify Drop)" : "";
+        document.getElementById("serverTime").textContent = "Son yenilənmə: " + data.server_time + modeLabel;
+        const banner = document.getElementById("banner");
+        banner.className = "banner " + data.banner.level;
+        document.getElementById("bannerText").textContent = data.banner.text;
+
+        const isAdmin = Boolean(data.authenticated);
+        const authBtn = document.getElementById("authBtn");
+        authBtn.textContent = isAdmin ? `Çıxış (${data.admin_user})` : "Admin Girişi";
+        document.getElementById("adminControls").style.display = isAdmin ? "flex" : "none";
+        document.getElementById("authStatusText").textContent = isAdmin
+          ? `Aktiv admin: ${data.admin_user} — Bütün idarəetmə funksiyaları açıqdır.`
+          : "Həyəcanı təsdiqləmək və otaqları idarə etmək üçün Admin Girişi edin.";
+
+        const ackAllBtn = document.getElementById("ackAllBtn");
+        ackAllBtn.style.display = isAdmin && data.summary.critical > 0 ? "inline-block" : "none";
+
+        document.getElementById("kpiTotal").textContent = data.summary.total;
+        document.getElementById("kpiNormal").textContent = data.summary.normal;
+        document.getElementById("kpiCritical").textContent = data.summary.critical;
+        document.getElementById("kpiAck").textContent = data.summary.acknowledged;
+        document.getElementById("kpiOffline").textContent = data.summary.offline;
+
+        const grid = document.getElementById("roomsGrid");
+        if (!data.rooms.length) {
+          grid.innerHTML = "<div class='card'>Qeydiyyatda otaq yoxdur.</div>";
+        } else {
+          grid.innerHTML = data.rooms.map((r) => {
+            const ackBtn = isAdmin && r.status === "KRİTİK"
+              ? `<button class="btn btn-sm btn-ack" onclick="acknowledgeAlarm(${r.id})">Təsdiqlə</button>`
+              : "";
+            const adminBtns = isAdmin
+              ? `
+                <button class="btn btn-sm btn-secondary" onclick="openRoomModal(${r.id})">Redaktə</button>
+                <button class="btn btn-sm btn-danger" onclick='deleteRoom(${r.id}, ${JSON.stringify(r.name)})'>Sil</button>
+              `
+              : "";
+            return `
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="room-name">${escapeHtml(r.name)}</div>
+                    <div class="room-sub">${escapeHtml(r.floor)} · ${escapeHtml(r.device_id)}</div>
+                  </div>
+                  <span class="badge ${escapeHtml(r.status)}">${escapeHtml(r.status)}</span>
+                </div>
+                <div class="metrics">
+                  <div class="metric">
+                    <div class="metric-label">Temperatur</div>
+                    <div class="metric-val">${Number(r.temp).toFixed(1)} °C</div>
+                  </div>
+                  <div class="metric">
+                    <div class="metric-label">Qaz</div>
+                    <div class="metric-val">${r.gas} PPM</div>
+                  </div>
+                  <div class="metric">
+                    <div class="metric-label">Tüstü</div>
+                    <div class="metric-val">${r.smoke} PPM</div>
+                  </div>
+                </div>
+                <div class="limits">
+                  Hədlər: ${Number(r.temp_limit).toFixed(1)} °C · Qaz ${r.gas_limit} PPM · Tüstü ${r.smoke_limit} PPM
+                </div>
+                <div class="card-foot">
+                  <span>Yeniləndi: ${escapeHtml(r.updated_at || "-")}</span>
+                  <div class="card-actions">${ackBtn}${adminBtns}</div>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        const logsList = document.getElementById("logsList");
+        if (!data.logs.length) {
+          logsList.innerHTML = "<div class='log-item'>Hələlik hadisə qeydi yoxdur.</div>";
+        } else {
+          logsList.innerHTML = data.logs.slice(0, 20).map((l) => `
+            <div class="log-item">
+              <div><strong>[${escapeHtml(l.event_type)}]</strong> ${escapeHtml(l.room_name)} (${escapeHtml(l.device_id)}) — ${escapeHtml(l.message)}</div>
+              <div class="log-time">${escapeHtml(l.timestamp)} · ${escapeHtml(l.floor)}</div>
+            </div>
+          `).join("");
+        }
+      } catch {
+        setFeedback("Məlumatlar yenilənərkən bağlantı xətası baş verdi.");
+      }
+    }
+
+    updateInstallButton();
+    refreshStatus();
+    setInterval(refreshStatus, 2000);
+  </script>
+</body>
+</html>

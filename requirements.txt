@@ -1,0 +1,2 @@
+# Bu layihə yalnız Python standart kitabxanasından (tkinter, sqlite3, socket, http.server və s.) istifadə edir.
+# Əlavə xarici paket quraşdırılması tələb olunmur (Python 3.10+ tövsiyə olunur).

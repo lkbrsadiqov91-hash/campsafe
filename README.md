@@ -1,115 +1,108 @@
-# CampSafe — Real Vaxt Otaq Temperaturu və Qaz/Tüstü Monitorinq Sistemi
+# CampSafe — Çoxotaqlı Binalar üçün 5 Saniyəlik Canlı Monitorinq Sistemi & Mobil PWA
 
-**CampSafe**, düşərgə, yataqxana, laboratoriya və ya digər qapalı məkanlardakı otaqların **temperatur**, **qaz** və **tüstü** göstəricilərini Wi-Fi üzərindən real vaxt rejimində izləyən masaüstü və mobil monitorinq sistemidir.
+**CampSafe**, universitetlər, tələbə şəhərcikləri, yataqxanalar, otellər və ofis binaları üçün nəzərdə tutulmuş qabaqcıl yanğın və qaz sızması monitorinq proqram təminatıdır.
 
-## Əsas Xüsusiyyətlər
+Sistem hər bir otaqdan hər **5 saniyədən bir** canlı telemetriya (temperatur °C və qaz/tüstü PPM) toplayır və məsul şəxsə dərhal **hansı mərtəbədə və hansı otaqda** təhlükə yarandığını göstərərək preventiv tədbirlər görməyə imkan verir.
 
-- **Real Vaxt Wi-Fi TCP Dinləyicisi (`5050` portu):** ESP8266/ESP32 cihazlarından və ya simulyatordan sətir-sətir JSON (`\n` ilə ayrılmış) paketlərini qəbul edir və etibarsız məlumatları təhlükəsiz şəkildə rədd edir.
-- **Avtomatik Cihaz Qeydiyyatı:** Yeni `device_id` ilə məlumat göndərən sensorlar avtomatik olaraq otaqlar siyahısına əlavə olunur və hadisə jurnalında qeydə alınır.
-- **4 Status Səviyyəsi:**
-  - `NORMAL` — Bütün göstəricilər təyin edilmiş hədlər daxilindədir.
-  - `KRİTİK` — Temperatur, qaz və ya tüstü göstəricisi həddi aşıb.
-  - `TƏSDİQLƏNİB` — Kritik həyəcan operator tərəfindən təsdiqlənib (real sensor göstəriciləri saxlanılır).
-  - `OFFLINE` — Sensor `10` saniyə ərzində məlumat göndərməyib.
-- **Azərbaycan Dilində Masaüstü Panel (`tkinter`):** Üst xəbərdarlıq banneri, KPI göstəriciləri, otaq əlavə etmə/redaktə/silmə (CRUD), həyəcan təsdiqləmə və canlı hadisə jurnalı.
-- **Mobil Veb Panel (`8080` portu):** Lokal şəbəkədə telefon və ya brauzerdən `http://<lokal-ip>:8080` ünvanı ilə real vaxt vəziyyətini izləmək və `/api/ack` vasitəsilə həyəcanı təsdiqləmək imkanı.
-- **CSV İxracı:** Bütün hadisə jurnallarını Azərbaycan dilində sütun başlıqları ilə `UTF-8` CSV faylı kimi ixrac etmək mümkündür.
-- **SQLite Verilənlər Bazası:** İlk işəsalmada bazada otaq olmadıqda avtomatik nümunə otaqlar (`Otaq 101`, `Otaq 204`, `Laboratoriya 302`) yaradılır.
+---
 
-## Layihə Strukturu
+## 🌟 Əsas Xüsusiyyətlər
+
+1. **5 Saniyəlik Canlı Otaq və Mərtəbə Telemetriyası**:
+   - Sensorlar HTTP REST API və ya TCP JSON rozetkası (port `5050`) üzərindən hər 5 saniyədən bir cari temperatur və qaz göstəricilərini ötürür.
+   - Veb paneldə hər 5 saniyəlik puls üçün canlı geri sayım indikatoru və dinamik qrafiklər göstərilir.
+2. **Quraşdırılmış Canlı Simulyasiya Otağı ("Simulyasiya Otağı — 101", 1-ci Mərtəbə)**:
+   - Sistem işə düşdüyü andan etibarən arxa fonda canlı simulyator hər 5 saniyədən bir real telemetriya göndərir.
+   - Veb paneldən tək toxunuşla **Qaz Sızması**, **Yanğın / Yüksək Temperatur** və ya **Qarışıq Təhlükə** sınağı yaradaraq sistemin reaksiyasını dərhal yoxlamaq mümkündür.
+3. **Avtomatik Vəziyyət (Status) İdarəetməsi**:
+   - `NORMAL`: Bütün parametrlər təhlükəsiz hədlər daxilindədir.
+   - `KRİTİK`: Qaz sızması (&ge; 300 PPM) və ya yüksək temperatur (&ge; 50°C) aşkar edildikdə dərhal qırmızı həyəcan baneri və protokol işə düşür.
+   - `TƏSDİQLƏNİB`: Növbətçi məsul şəxs həyəcan siqnalını qəbul etdikdə sensor göstəriciləri silinmədən vəziyyət sarı rejimə keçir.
+   - `OFFLINE`: Sensor 15 saniyə (3 dövr) ərzində məlumat göndərmədikdə cihaz avtomatik oflayn qeyd olunur.
+4. **Mobil PWA Dəstəyi ("Ana Ekrana Əlavə Et")**:
+   - `manifest.json` və `sw.js` (Service Worker) ilə təchiz olunub.
+   - Android və iOS cihazlarda brauzerdən dərhal ana ekrana quraşdırılaraq nativ mobil tətbiq kimi istifadə edilə bilər.
+5. **Hadisə Qeydləri və CSV Hesabat İxracı**:
+   - Baş vermiş bütün insidentlər bazada arxivlənir və bir kliklə Excel uyğun CSV formatında yüklənir.
+
+---
+
+## 📁 Layihə Arxitekturası
 
 ```text
 campsafe-monitoring/
-├── .gitignore
-├── netlify.toml
-├── package.json
-├── README.md
-├── requirements.txt
-├── netlify/
-│   └── functions/
-│       └── api.mjs
-├── web/
-│   ├── index.html
-│   ├── manifest.json
-│   ├── sw.js
-│   └── icons/
-│       ├── icon.svg
-│       ├── icon-192.png
-│       └── icon-512.png
-└── src/
-    ├── __init__.py
-    ├── config.py
-    ├── database.py
-    ├── app.py
-    └── simulators/
-        ├── __init__.py
-        └── esp_simulator.py
+├── config.py             # Şəbəkə portları, 5s intervallar və təhlükə hədləri
+├── database.py           # SQLite verilənlər bazası layihəsi və CRUD əməliyyatları
+├── simulator.py          # 101 nömrəli otaq üçün 5 saniyəlik canlı simulyator
+├── main.py               # FastAPI veb server, REST API və TCP qəbulu
+├── requirements.txt      # Minimal təmiz asılılıqlar (fastapi, uvicorn, pydantic)
+├── static/               # Müasir PWA veb interfeysi
+│   ├── index.html        # Əsas monitorinq paneli və kritik həyəcan baneri
+│   ├── styles.css        # Responsive tünd təhlükəsizlik mövzusu
+│   ├── app.js            # 5 saniyəlik canlı sinxronizasiya və simulyasiya idarəsi
+│   ├── manifest.json     # PWA konfiqurasiyası
+│   ├── sw.js             # Oflayn keş və xidmət işçisi
+│   └── icons/            # 192x192 və 512x512 PWA nişanları
+├── tests/
+│   └── test_campsafe.py  # 5 saniyəlik simulyasiya və təhlükə testləri
+└── README.md             # Layihə sənədləşməsi (Azərbaycan dilində)
 ```
 
-## Quraşdırma və İşə Salma
+---
 
-Layihə Python 3.10+ standart kitabxanası (`tkinter`, `sqlite3`, `socket`, `http.server`) üzərində qurulub, əlavə paket quraşdırmaq tələb olunmur.
+## 🚀 Quraşdırma və Yerli Başlatma (Local Run)
 
-### 1. Əsas Monitorinq Tətbiqini Başladın
+### 1. Asılılıqların Quraşdırılması
+Python 3.10+ mühitində:
 
 ```bash
-python -m src.app
+pip install -r requirements.txt
 ```
 
-Tətbiq açıldıqda:
-- Wi-Fi TCP dinləyicisi `0.0.0.0:5050` ünvanında işə düşür.
-- Mobil veb panel `http://127.0.0.1:8080` (və ya lokal IP ünvanı ilə `http://<lokal-ip>:8080`) üzərindən əlçatan olur.
-
-## Simulyatorun İstifadəsi
-
-Real ESP cihazı olmadan sistemi sınaqdan keçirmək üçün ikinci terminalda simulyatoru işə salın:
+### 2. Monitorinq Serverinin Başladılması
+Layihə qovluğunda aşağıdakı əmri icra edin:
 
 ```bash
-python -m src.simulators.esp_simulator
+python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-Simulyator standart olaraq `ESP-101` (`Otaq 101`, `1-ci mərtəbə`) üçün hər 2 saniyədən bir məlumat göndərir və **hər 5-ci addımda kritik hədd aşımı** yaradır.
+Brauzerdə açın: **[http://localhost:8000](http://localhost:8000)**
 
-### Əlavə Parametrlərlə İstifadə
+---
+
+## 📱 Mobil Telefonda PWA kimi Quraşdırma
+
+CampSafe mütərəqqi veb tətbiqidir (Progressive Web App):
+- **Android (Chrome)**: Sayta daxil olduqda yuxarıda görünən **"Ana Ekrana Əlavə Et"** düyməsinə klikləyin və ya brauzer menyusundan *"Add to Home screen"* seçin.
+- **iOS (Safari)**: Paylaş (*Share*) düyməsinə toxunub *"Ana Ekrana Əlavə Et"* (*Add to Home Screen*) bəndini seçin.
+
+Tətbiq telefonunuzun menyusuna CampSafe adı və loqosu ilə ayrıca tam ekran proqram kimi əlavə olunacaq.
+
+---
+
+## 🧪 Canlı Test Simulyatorunun İşləmə Qaydası
+
+Monitorinq panelini açdıqda:
+1. **"Simulyasiya Otağı — 101"** hər 5 saniyədən bir avtomatik normal göstəricilər göndərir (~22.5°C, ~45 PPM).
+2. **"Qaz Sızması Sınağı"** düyməsinə kliklədikdə qaz səviyyəsi dərhal 500+ PPM-ə qalxır:
+   - Yuxarıda **qırmızı kritik həyəcan baneri** açılır.
+   - Mərtəbə (1-ci Mərtəbə) və qəza təlimatı göstərilir.
+3. **"Siqnalı Təsdiq Et"** düyməsini sıxdıqda status `TƏSDİQLƏNİB` rejiminə keçir.
+4. **"Normal Vəziyyətə Qaytar"** ilə otaq ilkin sabit rejiminə qaytarılır.
+
+---
+
+## 🔬 Testlərin İcrası
+
+Vahid və inteqrasiya testlərini yoxlamaq üçün:
 
 ```bash
-python -m src.simulators.esp_simulator --host 127.0.0.1 --port 5050 --device-id ESP-204 --room "Otaq 204" --floor "2-ci mərtəbə" --interval 1.5 --steps 15
+python -m unittest discover -s tests -v
 ```
 
-### Parametrlərin İzahı
+---
 
-- `--host`: Serverin IP ünvanı (standart: `127.0.0.1`)
-- `--port`: TCP portu (standart: `5050`)
-- `--device-id`: Sensor cihazının identifikatoru (standart: `ESP-101`)
-- `--room`: Otaq adı (standart: `Otaq 101`)
-- `--floor`: Mərtəbə adı (standart: `1-ci mərtəbə`)
-- `--interval`: Göndəriş intervalı saniyə ilə (standart: `2.0`)
-- `--steps`: Göndəriləcək paket sayı, `0` limitsiz deməkdir (standart: `0`)
-- `--dry-run`: TCP/HTTP bağlantısı açmadan paketləri konsola çap edir
-- `--http-url`: Netlify və ya veb serverə HTTP POST ilə göndərmək üçün ünvan (məsələn: `https://sizin-sayt.netlify.app/api/telemetry`)
-- `--api-key`: Veb serverdə `TELEMETRY_API_KEY` təyin olunubsa göndəriləcək API açarı
-
-## Netlify Sayt Deployu və Mobil Tətbiq (PWA)
-
-Layihə **Netlify** üzərində sayt kimi deploy olunmağa tam hazırdır (`netlify.toml`, `web/` və `netlify/functions/api.mjs`):
-
-1. Kodu GitHub repozitoriyanıza göndərin və Netlify-də **Add new site -> Import an existing project** seçin.
-2. Netlify `netlify.toml` faylından avtomatik olaraq `publish = "web"` və `functions = "netlify/functions"` ayarlarını oxuyacaq.
-3. **Site configuration -> Environment variables** bölməsində aşağıdakı dəyişənləri təyin edin:
-   - `ADMIN_USERNAME` — Admin istifadəçi adı (təyin edilməzsə standart: `admin`)
-   - `ADMIN_PASSWORD` — Admin şifrəsi (mütləq güclü şifrə təyin edin; standart: `CampSafe2026!`)
-   - `SESSION_SECRET` — Sessiya imzalama açarı (ixtiyari uzun gizli mətn)
-   - `TELEMETRY_API_KEY` — *(İstəyə bağlı)* Sensorların `/api/telemetry` ünvanına məlumat göndərməsi üçün açar
-4. Deploy tamamlandıqdan sonra sayt **PWA (Progressive Web App)** kimi işləyir:
-   - **Android (Chrome/Edge):** Saytdakı **"Mobil Tətbiqi Quraşdır"** düyməsinə toxunaraq tətbiqi birbaşa telefona yükləmək olar.
-   - **iPhone / iPad (Safari):** **Paylaş -> Əsas Ekrana Əlavə Et** seçimi ilə mobil tətbiq kimi quraşdırılır.
-5. Simulyatoru birbaşa Netlify saytına qoşmaq üçün:
-
-```bash
-python -m src.simulators.esp_simulator --http-url https://SIZIN-SAYT.netlify.app/api/telemetry
-```
-
-### GitHub-sız Fayl Ataraq Deploy (Netlify Drop)
-
-Əgər GitHub olmadan birbaşa fayl ataraq saytı açmaq istəyirsinizsə, [https://app.netlify.com/drop](https://app.netlify.com/drop) səhifəsinə **yalnız `web` qovluğunu** sürüşdürüb atın (`C:\Users\elekb\.gemini\antigravity\scratch\campsafe-monitoring\web`).
-- **Qeyd:** Netlify Drop yalnız statik faylları dərc edir (serverless funksiyalar işləmir). Bu halda [web/index.html](web/index.html) avtomatik olaraq **Statik Demo Rejiminə** keçir — PWA quraşdırma, admin girişi (`admin` / `CampSafe2026!`), sınaq həyəcanları, otaq idarəetməsi və CSV ixracı brauzer daxilində işləyir. Real server API-si (`/api/telemetry`) üçün Netlify CLI (`netlify deploy --prod`) və ya GitHub deployu lazımdır.
+## 🔒 Təhlükəsizlik və Standartlar
+- **FHN 112 Təlimatlarına uyğun bildirişlər**
+- **CSV İxracında Azərbaycan şriftlərinin dəstəyi (UTF-8 BOM)**
+- **Sensor kəsilmələrinə qarşı OFFLINE avtomatik detektoru**

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CampSafe — Bina & Otaq Monitorinq Sistemi</title>
+  
+  <!-- PWA & Mobile Web Meta Tags -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CampSafe">
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+
+  <!-- Inter Font & CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+  <!-- Top Fixed Alert Banner for Active Hazards -->
+  <div id="criticalHazardBanner" class="alert-banner hidden">
+    <div class="banner-inner">
+      <div class="banner-pulse">
+        <span class="pulse-ring"></span>
+        <span class="pulse-icon">🚨</span>
+      </div>
+      <div class="banner-content">
+        <div class="banner-header">
+          <span class="banner-tag">KRİTİK HƏYƏCAN SİQNALI</span>
+          <span id="bannerActiveCount" class="banner-count">1 Aktiv Otaq</span>
+        </div>
+        <h2 id="bannerHazardTitle" class="banner-title">Otaqda Təhlükə Aşkarlanıb!</h2>
+        <div id="bannerDetails" class="banner-details">
+          <span><strong>Mərtəbə:</strong> <span id="bannerFloor">-</span></span>
+          <span><strong>Təhlükə Növü:</strong> <span id="bannerHazardType" class="highlight-text">-</span></span>
+        </div>
+        <div class="banner-protocol">
+          <strong>Təcili Fəaliyyət Planı:</strong>
+          <span id="bannerProtocolText">Dərhal otağı və mərtəbəni təxliyə edin, qaz/elektrik təchizatını ayırın və 112 xidmətinə məlumat verin!</span>
+        </div>
+      </div>
+      <div class="banner-action">
+        <button id="bannerAcknowledgeBtn" class="btn btn-warning">
+          🛡️ Siqnalı Təsdiq Et
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Navigation -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-logo">
+          <span class="shield-icon">🛡️</span>
+          <span class="brand-live-dot"></span>
+        </div>
+        <div class="brand-text">
+          <h1>CampSafe <span>Monitorinq</span></h1>
+          <p class="tagline">5 Saniyəlik Canlı Otaq və Mərtəbə Nəzarət Mərkəzi</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Live Countdown Indicator -->
+        <div class="live-status-chip">
+          <div class="live-dot-wave"></div>
+          <span class="live-label">CANLI NƏZARƏT</span>
+          <span class="countdown-badge" id="countdownBadge">5s</span>
+        </div>
+
+        <!-- Mobile PWA Install Prompt Button -->
+        <button id="pwaInstallBtn" class="btn btn-pwa hidden">
+          📱 Ana Ekrana Əlavə Et
+        </button>
+
+        <button id="addRoomBtn" class="btn btn-primary">
+          + Yeni Otaq Əlavə Et
+        </button>
+        <button id="exportCsvBtn" class="btn btn-secondary">
+          📥 Hesabat (CSV)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    
+    <!-- Top System Metrics Dashboard Cards -->
+    <section class="metrics-grid">
+      <div class="metric-card metric-total">
+        <div class="metric-icon">🏢</div>
+        <div class="metric-data">
+          <span class="metric-value" id="totalRoomsCount">0</span>
+          <span class="metric-label">Cəmi Nəzarət Otağı</span>
+        </div>
+      </div>
+      <div class="metric-card metric-normal">
+        <div class="metric-icon">✅</div>
+        <div class="metric-data">
+          <span class="metric-value" id="normalRoomsCount">0</span>
+          <span class="metric-label">NORMAL Rejimdə</span>
+        </div>
+      </div>
+      <div class="metric-card metric-critical">
+        <div class="metric-icon">🔥</div>
+        <div class="metric-data">
+          <span class="metric-value" id="criticalRoomsCount">0</span>
+          <span class="metric-label">KRİTİK Təhlükə</span>
+        </div>
+      </div>
+      <div class="metric-card metric-acknowledged">
+        <div class="metric-icon">🛡️</div>
+        <div class="metric-data">
+          <span class="metric-value" id="ackRoomsCount">0</span>
+          <span class="metric-label">TƏSDİQLƏNİB</span>
+        </div>
+      </div>
+      <div class="metric-card metric-offline">
+        <div class="metric-icon">⚠️</div>
+        <div class="metric-data">
+          <span class="metric-value" id="offlineRoomsCount">0</span>
+          <span class="metric-label">OFFLINE Cihaz</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Simulation Control Deck -->
+    <section class="simulator-deck">
+      <div class="sim-header">
+        <div class="sim-title-group">
+          <span class="sim-chip">CANLI TEST ŞƏBƏKƏSİ</span>
+          <h3>Simulyasiya Otağı — 101 (1-ci Mərtəbə)</h3>
+          <p>Hər 5 saniyədən bir telemetriya ötürür. Aşağıdakı düymələrlə canlı təhlükə sınağı keçirin:</p>
+        </div>
+        <div class="sim-switch-group">
+          <span id="simStateLabel" class="sim-status-active">Aktiv (5s)</span>
+          <button id="simToggleBtn" class="btn btn-sm btn-outline">Dayandır</button>
+        </div>
+      </div>
+
+      <div class="sim-actions-grid">
+        <button id="simGasSpikeBtn" class="btn-hazard btn-hazard-gas">
+          <span class="btn-icon">💨</span>
+          <div class="btn-text">
+            <strong>Qaz Sızması Sınağı</strong>
+            <small>PPM &gt; 500 (Hədd: 300 PPM)</small>
+          </div>
+        </button>
+
+        <button id="simFireSpikeBtn" class="btn-hazard btn-hazard-fire">
+          <span class="btn-icon">🔥</span>
+          <div class="btn-text">
+            <strong>Yanğın / Yüksək Temperatur</strong>
+            <small>Temp &gt; 70°C (Hədd: 50°C)</small>
+          </div>
+        </button>
+
+        <button id="simCombinedSpikeBtn" class="btn-hazard btn-hazard-combined">
+          <span class="btn-icon">⚡</span>
+          <div class="btn-text">
+            <strong>Qarışıq Təhlükə Sınağı</strong>
+            <small>Həm Qaz, həm Yanğın</small>
+          </div>
+        </button>
+
+        <button id="simResetBtn" class="btn-hazard btn-hazard-reset">
+          <span class="btn-icon">🔄</span>
+          <div class="btn-text">
+            <strong>Normal Vəziyyətə Qaytar</strong>
+            <small>22.5°C, 45 PPM</small>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Filters & Search Toolbar -->
+    <section class="toolbar-section">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="roomSearchInput" placeholder="Otaq adı, nömrəsi və ya mərtəbə axtar...">
+      </div>
+
+      <div class="filter-pills">
+        <button class="filter-pill active" data-filter="ALL">Hamısı</button>
+        <button class="filter-pill" data-filter="KRİTİK">Kritik</button>
+        <button class="filter-pill" data-filter="TƏSDİQLƏNİB">Təsdiqlənib</button>
+        <button class="filter-pill" data-filter="NORMAL">Normal</button>
+        <button class="filter-pill" data-filter="OFFLINE">Offline</button>
+      </div>
+    </section>
+
+    <!-- Rooms Live Grid -->
+    <section class="rooms-container">
+      <div class="section-title-row">
+        <h2>Canlı Otaq Kartları</h2>
+        <span class="last-sync-time" id="lastSyncLabel">Son yenilənmə: İndi</span>
+      </div>
+
+      <div id="roomsGrid" class="rooms-grid">
+        <!-- Rendered dynamically via app.js -->
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <p>Otaqların və sensorların 5 saniyəlik telemetriyası yüklənir...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent Incident Logs Section -->
+    <section class="incident-logs-section">
+      <div class="section-title-row">
+        <h2>Son Hadisə və Həyəcan Siqnalı Qeydləri</h2>
+        <button id="refreshLogsBtn" class="btn btn-sm btn-outline">Yenilə</button>
+      </div>
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Zaman</th>
+                <th>Otaq</th>
+                <th>Mərtəbə</th>
+                <th>Təhlükə Növü</th>
+                <th>Temperatur</th>
+                <th>Qaz (PPM)</th>
+                <th>Status</th>
+                <th>Təsdiqləyən Şəxs</th>
+              </tr>
+            </thead>
+            <tbody id="incidentsTableBody">
+              <tr>
+                <td colspan="8" class="text-center">Qeydlər yüklənir...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Add Room Modal -->
+  <div id="addRoomModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>+ Yeni Monitorinq Otağı Əlavə Et</h3>
+        <button class="modal-close-btn" id="closeModalBtn">&times;</button>
+      </div>
+      <form id="addRoomForm" class="modal-form">
+        <div class="form-group">
+          <label for="roomIdInput">Otaq ID / Nömrəsi *</label>
+          <input type="text" id="roomIdInput" required placeholder="Məs: 204 və ya LAB-3">
+        </div>
+        <div class="form-group">
+          <label for="roomNameInput">Otağın Adı *</label>
+          <input type="text" id="roomNameInput" required placeholder="Məs: Kompüter Laboratoriyası">
+        </div>
+        <div class="form-group">
+          <label for="roomFloorInput">Yerləşdiyi Mərtəbə *</label>
+          <input type="text" id="roomFloorInput" required placeholder="Məs: 2-ci Mərtəbə">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tempThreshInput">Temperatur Həddi (°C)</label>
+            <input type="number" id="tempThreshInput" value="50.0" step="0.5" required>
+          </div>
+          <div class="form-group">
+            <label for="gasThreshInput">Qaz Həddi (PPM)</label>
+            <input type="number" id="gasThreshInput" value="300.0" step="10" required>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelAddRoomBtn">Ləğv Et</button>
+          <button type="submit" class="btn btn-primary">Otağı Qeyd Et</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p>CampSafe © 2026 — Binalar, Yataqxanalar və Müəssisələr üçün Ağıllı Yanğın və Qaz Təhlükəsizliyi Sistemi</p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
